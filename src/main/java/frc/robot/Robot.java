@@ -17,8 +17,6 @@ public class Robot extends TimedRobot {
 
     private final RobotContainer m_robotContainer;
 
-    private boolean lastCoastOverride = false;
-
     /* log and replay timestamp and joystick data */
     private final HootAutoReplay m_timeAndJoystickReplay = new HootAutoReplay()
         .withTimestampReplay()
@@ -26,21 +24,12 @@ public class Robot extends TimedRobot {
 
     public Robot() {
         m_robotContainer = new RobotContainer();
-
-        SmartDashboard.putBoolean("Climb/Coast", false);
     }
 
     @Override
     public void robotPeriodic() {
         m_timeAndJoystickReplay.update();
         CommandScheduler.getInstance().run();
-
-        // update if it changed
-        boolean coastOverride = SmartDashboard.getBoolean("Climb/Coast", false);
-        if (coastOverride != lastCoastOverride) {
-            m_robotContainer.superstructure.setCoastOverrideClimb(coastOverride);
-            lastCoastOverride = coastOverride;
-        }
     }
     @Override
     public void disabledInit() {}

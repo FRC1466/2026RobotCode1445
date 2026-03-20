@@ -53,9 +53,6 @@ public class RobotContainer {
         NamedCommands.registerCommand("Shoot", superstructure.shootCommandNoStop());
         NamedCommands.registerCommand("Index", superstructure.indexCommandNoStop());
         NamedCommands.registerCommand("Intake", superstructure.intakeCommandNoStop());
-        NamedCommands.registerCommand("ClimbUp", superstructure.climbUpCommandNoStop());
-        NamedCommands.registerCommand("ClimbDown", superstructure.climbDownCommandNoStop());
-        NamedCommands.registerCommand("StopClimb", superstructure.stopClimbCommand());
         NamedCommands.registerCommand("StopMain", superstructure.stopMainCommand());
 
          autoChooser = AutoBuilder.buildAutoChooser("Tests");
@@ -89,8 +86,6 @@ public class RobotContainer {
         joystick.leftTrigger().whileTrue(superstructure.intakeCommand());
         joystick.rightTrigger().whileTrue(superstructure.shootCommand());
         joystick.b().whileTrue(superstructure.emptyHopperCommand());
-        joystick.povUp().whileTrue(superstructure.climbUpCommand());
-        joystick.povDown().whileTrue(superstructure.climbDownCommand());
 
 
         // Run SysId routines when holding back/start and X/Y.

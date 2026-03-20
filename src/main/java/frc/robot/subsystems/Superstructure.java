@@ -15,8 +15,9 @@ public class Superstructure extends SubsystemBase {
     TalonFXConfiguration intakeConfiguration = new TalonFXConfiguration();
     TalonFX indexerMotor = new TalonFX(57);
     TalonFXConfiguration indexerConfiguration = new TalonFXConfiguration();
-    TalonFX climbMotor = new TalonFX(13);
     TalonFXConfiguration climbConfiguration = new TalonFXConfiguration();
+
+    double targetVelocity = 80; 
 
     {
         // Intake/Shooter motor config
@@ -43,7 +44,6 @@ public class Superstructure extends SubsystemBase {
         climbConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
         climbConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         climbConfiguration.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-        climbMotor.getConfigurator().apply(climbConfiguration);
     }
     
     public void intake() {
@@ -52,19 +52,11 @@ public class Superstructure extends SubsystemBase {
     }
 
     public void shoot() {
-        intakeShooterMotor.setControl(new VelocityVoltage(75).withSlot(0));
+        intakeShooterMotor.setControl(new VelocityVoltage(targetVelocity).withSlot(0));
     }
 
     public void indexToShoot() {
         indexerMotor.setVoltage(-2);
-    }
-
-    public void climbUp() {
-        climbMotor.setVoltage(10);
-    }
-
-    public void climbDown() {
-        climbMotor.setVoltage(-10);
     }
 
     public void emptyHopper() {
@@ -75,7 +67,6 @@ public class Superstructure extends SubsystemBase {
     public void stop() {
         intakeShooterMotor.stopMotor();
         indexerMotor.stopMotor();
-        climbMotor.stopMotor();
     }
 
     public void stopMain() {
@@ -83,15 +74,10 @@ public class Superstructure extends SubsystemBase {
         indexerMotor.stopMotor();
     }
 
-    public void stopClimbing() {
-        climbMotor.stopMotor();
-    }
-
     public Command shootCommand() {
         return run(() -> {
             shoot();
             // Check if shooter is at goal velocity (within tolerance)
-            double targetVelocity = 75; // units per your config
             double currentVelocity = intakeShooterMotor.getVelocity().getValueAsDouble();
             double tolerance = 2; // adjust as needed
             if (Math.abs(currentVelocity - targetVelocity) < tolerance) {
@@ -138,36 +124,7 @@ public class Superstructure extends SubsystemBase {
         return new InstantCommand(this::stopMain, this);
     }
 
-    /**
-     * A command that stops the climbing motor immediately (instant) and then finishes.
-     */
-    public Command stopClimbCommand() {
-        return new InstantCommand(this::stopClimbing, this);
-    }
-
     public Command emptyHopperCommand() {
         return startEnd(this::emptyHopper, this::stopMain);
-    }
-
-    public Command climbUpCommand() {
-        return startEnd(this::climbUp, this::stopClimbing);
-    }
-
-    public Command climbDownCommand() {
-        return startEnd(this::climbDown, this::stopClimbing);
-    }
-
-    public Command climbUpCommandNoStop() {
-        // Start climb motor and finish immediately so PathPlanner won't be blocked.
-        return new InstantCommand(this::climbUp, this);
-    }
-
-    public Command climbDownCommandNoStop() {
-        // Start climb motor and finish immediately so PathPlanner won't be blocked.
-        return new InstantCommand(this::climbDown, this);
-    }
-
-    public void setCoastOverrideClimb(boolean coast) {
-        climbMotor.setNeutralMode(coast ? NeutralModeValue.Coast : NeutralModeValue.Brake);
     }
 }
