@@ -1,9 +1,11 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -12,12 +14,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Superstructure extends SubsystemBase {
     TalonFX intakeShooterMotor = new TalonFX(20);
+    TalonFX intakeShooterFollower = new TalonFX(0);
     TalonFXConfiguration intakeConfiguration = new TalonFXConfiguration();
     TalonFX indexerMotor = new TalonFX(57);
     TalonFXConfiguration indexerConfiguration = new TalonFXConfiguration();
     TalonFXConfiguration climbConfiguration = new TalonFXConfiguration();
 
-    double targetVelocity = 80; 
+    double targetVelocity = 80;
 
     {
         // Intake/Shooter motor config
@@ -31,6 +34,11 @@ public class Superstructure extends SubsystemBase {
         intakeConfiguration.Slot0.kS = 0.2;
 
         intakeShooterMotor.getConfigurator().apply(intakeConfiguration);
+        intakeShooterFollower.getConfigurator().apply(intakeConfiguration);
+
+        Follower follow = new Follower(intakeShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed);
+
+        intakeShooterFollower.setControl(follow);
 
         // Indexer motor config
         indexerConfiguration.CurrentLimits.SupplyCurrentLimit = 40;
